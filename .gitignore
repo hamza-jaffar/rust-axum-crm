@@ -1,0 +1,9 @@
+.env
+
+backend/target
+backend/Cargo.lock
+backend/debug
+
+frontend/target
+frontend/Cargo.lock
+frontend/debug
