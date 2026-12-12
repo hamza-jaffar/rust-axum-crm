@@ -1,4 +1,6 @@
 .env
+target/
+dist/
 
 backend/target
 backend/Cargo.lock
