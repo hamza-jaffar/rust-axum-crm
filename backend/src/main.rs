@@ -1,11 +1,14 @@
 mod config;
 mod error;
 mod state;
+mod routes;
+mod handlers;
 
 use sqlx::postgres::PgPoolOptions;
 use tracing_subscriber::EnvFilter;
 
 use crate::config::Config;
+use crate::state::AppState;
 
 #[tokio::main]
 async fn main() {
@@ -31,4 +34,17 @@ async fn main() {
         .expect("Failed to run migrations");
 
     tracing::info!("Database is ready");
+
+    let state = AppState { db, jwt_secret: config.jwt_secret.clone() };
+
+    let app = routes::router(state);
+
+    let address = format!("0.0.0.0:{}", config.port);
+
+    let listener = tokio::net::TcpListener::bind(&address).await.expect("Failed to bind the port to server");
+
+    tracing::info!("listing on {address}");
+
+    axum::serve(listener, app).await.expect("Failed to run server");
+
 }
